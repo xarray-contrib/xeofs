@@ -152,6 +152,7 @@ def _multipletests(p, dim, alpha=0.05, method=None, **multipletests_kwargs):
         p,
         input_core_dims=[[dim]],
         output_core_dims=[[dim], [dim], [], []],
+        kwargs={"alpha": alpha, "method": method, **multipletests_kwargs},
         dask="allowed",
         vectorize=True,
     )
