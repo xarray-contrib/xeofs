@@ -3,7 +3,11 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
-## [unreleased]
+## [3.0.7](https://github.com/nicrie/xeofs/compare/v3.0.6..v3.0.7) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- forward method and alpha in _multipletests (#262) - ([9b8def6](https://github.com/nicrie/xeofs/commit/9b8def6065756f034c87bb4ed25cd734543d9168)) - Chen-Yang Su
 
 ### 🔖 Documentation
 
