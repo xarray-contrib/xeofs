@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.0.8](https://github.com/nicrie/xeofs/compare/v3.0.7..v3.0.8) - 2026-12-02
+
+### 🐛 Bug Fixes
+
+- fit data without coordinates (#263) - ([ff81044](https://github.com/nicrie/xeofs/commit/ff810441521f77c939db2aa4d7b43f9de38895b9)) - ramiz
+
+---
 ## [3.0.7](https://github.com/nicrie/xeofs/compare/v3.0.6..v3.0.7) - 2026-12-01
 
 ### 🐛 Bug Fixes
