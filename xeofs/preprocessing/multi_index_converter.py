@@ -31,7 +31,7 @@ class MultiIndexConverter(Transformer):
     ) -> Self:
         # Store original MultiIndexes
         for dim in X.dims:
-            index = X.indexes[dim]
+            index = X.indexes.get(dim)
             if isinstance(index, pd.MultiIndex):
                 self.coords_from_fit[dim] = X.coords[dim]
                 self.modified_dimensions.append(dim)
