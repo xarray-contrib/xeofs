@@ -601,3 +601,18 @@ def test_complex_input_inverse_transform(mock_complex_data_array):
     assert set(X_rec.dims) == set(mock_complex_data_array.dims)
     # Reconstructed data should be close to the original data
     xr.testing.assert_allclose(mock_complex_data_array, X_rec)
+
+
+def test_fit_data_without_coords():
+    """Data without coordinates fits like data with default coordinates (#157)."""
+    rng = np.random.default_rng(0)
+    X = xr.DataArray(rng.normal(size=(30, 4, 5)), dims=("time", "lat", "lon"))
+    X_coords = X.assign_coords(time=range(30), lat=range(4), lon=range(5))
+
+    model = EOF(n_modes=2, solver="full").fit(X, dim="time")
+    reference = EOF(n_modes=2, solver="full").fit(X_coords, dim="time")
+
+    np.testing.assert_allclose(
+        abs(model.components().values), abs(reference.components().values)
+    )
+    assert model.inverse_transform(model.scores()).dims == X.dims
