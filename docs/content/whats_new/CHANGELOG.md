@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.0.9](https://github.com/nicrie/xeofs/compare/v3.0.8..v3.0.9) - 2026-12-09
+
+### 🐛 Bug Fixes
+
+- save models fitted on a Dataset with zarr and h5netcdf (#264) - ([91d9822](https://github.com/nicrie/xeofs/commit/91d98222cb32a00bdf87c7e53b970e61c39f3742)) - maoji-y
+
+---
 ## [3.0.8](https://github.com/nicrie/xeofs/compare/v3.0.7..v3.0.8) - 2026-12-02
 
 ### 🐛 Bug Fixes
