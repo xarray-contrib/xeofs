@@ -303,8 +303,10 @@ class Stacker(Transformer):
             }
         )
 
-        # Set dimensions and coordinates
-        self.dims_in = X.dims
+        # Set dimensions and coordinates. Store the dimension names as a tuple:
+        # for a Dataset, `X.dims` is a mapping of names to sizes, which
+        # cannot be serialized as an attribute when saving the model.
+        self.dims_in = tuple(X.dims)
         self.coords_in = {dim: X.coords[dim] for dim in X.dims}
 
         return self
