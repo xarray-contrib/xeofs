@@ -104,6 +104,22 @@ def test_fit(synthetic_dataset):
     VALID_TEST_DATA,
     indirect=["synthetic_dataset"],
 )
+def test_fit_stores_input_dimension_names(synthetic_dataset):
+    # Dataset.dims maps names to sizes and cannot be saved as an attribute (#242)
+    data = synthetic_dataset
+    all_dims, sample_dims, feature_dims = get_dims_from_data(data)
+
+    stacker = Stacker()
+    stacker.fit(data, sample_dims, feature_dims)
+
+    assert stacker.dims_in == all_dims
+
+
+@pytest.mark.parametrize(
+    "synthetic_dataset",
+    VALID_TEST_DATA,
+    indirect=["synthetic_dataset"],
+)
 def test_transform(synthetic_dataset):
     data = synthetic_dataset
     _all_dims, sample_dims, feature_dims = get_dims_from_data(data)
