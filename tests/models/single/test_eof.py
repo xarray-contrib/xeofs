@@ -499,6 +499,22 @@ def test_inverse_transform(dim, mock_data_array, normalized):
     xr.testing.assert_allclose(mock_data_array, X_rec)
 
 
+@pytest.mark.parametrize("unseen", [False, True], ids=["fitted", "unseen"])
+def test_inverse_transform_dataset(mock_dataset, unseen):
+    data = mock_dataset.isel(lat=slice(1), lon=slice(2))
+    fitted = data.isel(time=slice(10))
+    eof = EOF(n_modes=4, solver="full").fit(fitted, dim="time")
+
+    if unseen:
+        expected = data.isel(time=slice(10, 13))
+        scores = eof.transform(expected)
+    else:
+        expected = fitted.isel(time=slice(3))
+        scores = eof.scores().isel(time=slice(3))
+
+    xr.testing.assert_allclose(eof.inverse_transform(scores), expected)
+
+
 @pytest.mark.parametrize(
     "dim",
     [
