@@ -18,6 +18,8 @@ class DataContainer(dict):
 
     def __setitem__(self, key: str, value: DataArray, /) -> None:
         super().__setitem__(key, value)
+        if not hasattr(self, "_allow_compute"):
+            self._allow_compute = {}
         self._allow_compute[key] = self._allow_compute.get(key, True)
 
     def __getitem__(self, key: str, /) -> DataArray:
