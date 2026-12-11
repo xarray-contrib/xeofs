@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [unreleased]
+
+### ⚙️ Miscellaneous
+
+- collect coverage from pytest workers (#267) - ([cf13edc](https://github.com/nicrie/xeofs/commit/cf13edc2239fcabd70d8f8dbdaccc065cbf80b54)) - Niclas Rieger
+
+---
 ## [3.0.9](https://github.com/nicrie/xeofs/compare/v3.0.8..v3.0.9) - 2026-12-09
 
 ### 🐛 Bug Fixes
