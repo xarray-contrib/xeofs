@@ -258,10 +258,13 @@ class Stacker(Transformer):
         """Unstack `sample` and `feature` dimension of an DataArray to its original dimensions."""
         sample_name = self.sample_name
         feature_name = self.feature_name
-        has_only_one_sample_dim = len(self.dims_mapping[sample_name]) == 1
-
-        if has_only_one_sample_dim:
-            X = X.rename({sample_name: self.dims_mapping[sample_name][0]})
+        sample_dims = self.dims_mapping[sample_name]
+        if (
+            sample_name in X.dims
+            and len(sample_dims) == 1
+            and sample_dims[0] != sample_name
+        ):
+            X = X.rename({sample_name: sample_dims[0]})
 
         ds: DataSet = X.to_unstacked_dataset(feature_name, "variable").unstack()
         ds = self._reorder_dims(ds)
