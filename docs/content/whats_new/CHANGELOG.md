@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. See [conven
 ### ⚙️ Miscellaneous
 
 - collect coverage from pytest workers (#267) - ([cf13edc](https://github.com/nicrie/xeofs/commit/cf13edc2239fcabd70d8f8dbdaccc065cbf80b54)) - Niclas Rieger
+- upload Codecov baselines for main (#268) - ([63deffd](https://github.com/nicrie/xeofs/commit/63deffdbd95a8c06b86a1f4bd8ac08cbc167aed0)) - Niclas Rieger
 
 ---
 ## [3.0.9](https://github.com/nicrie/xeofs/compare/v3.0.8..v3.0.9) - 2026-12-09
