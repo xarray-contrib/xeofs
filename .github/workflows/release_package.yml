@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     concurrency: release
     permissions:
+          actions: write
           id-token: write
           contents: write
 
@@ -63,3 +64,9 @@ jobs:
           git add docs/content/whats_new/CHANGELOG.md
           git commit -m "docs(changelog): update changelog"
           git push https://${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git main
+
+      # The changelog push uses GITHUB_TOKEN, so it does not trigger CI.
+      - name: Run coverage CI on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
