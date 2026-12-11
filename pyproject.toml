@@ -25,6 +25,7 @@ dev = [
   "build>=1.0.0",
   "ruff==0.17.2",
   "pytest>=7",
+  "pytest-cov>=5",
   "pytest-xdist>=3",
   "coverage>=6",
   "pre-commit>=3",
@@ -136,7 +137,7 @@ pre-commit = "pre-commit"
 [tool.pixi.feature.test.tasks]
 test = "pytest -n auto"
 test-readme = "pytest --doctest-glob=README.md README.md"
-coverage = "coverage run -m pytest -n auto"
+coverage = "pytest -n auto --cov=xeofs --cov-report="
 coverage-report = "coverage report -m && coverage xml"
 
 # Pixi's PyPI resolver does not expose lowest-direct. Keep that compatibility
