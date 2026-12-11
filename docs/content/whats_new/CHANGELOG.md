@@ -3,7 +3,11 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
-## [unreleased]
+## [3.0.10](https://github.com/nicrie/xeofs/compare/v3.0.9..v3.0.10) - 2026-12-11
+
+### 🐛 Bug Fixes
+
+- support unpickling and deep copying DataContainer (#265) - ([7ca65ab](https://github.com/nicrie/xeofs/commit/7ca65aba0fd74f73c02b24ef02deda1759242c5d)) - DINESH KUMAR
 
 ### ⚙️ Miscellaneous
 
