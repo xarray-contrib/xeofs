@@ -549,6 +549,22 @@ def test_save_load(dim, mock_data_array, tmp_path, engine):
     )
 
 
+@pytest.mark.parametrize("engine", ["h5netcdf", "netcdf4"])
+def test_netcdf_roundtrip_empty_attribute(mock_data_array, tmp_path, engine):
+    skip_if_missing_engine(engine)
+
+    original = EOF()
+    original.fit(mock_data_array, "time")
+    original.data["components"].attrs["units"] = ""
+
+    path = tmp_path / "eof.nc"
+    original.save(path, engine=engine)
+    loaded = EOF.load(path, engine=engine)
+
+    assert loaded.data["components"].attrs["units"] == ""
+    xr.testing.assert_allclose(loaded.components(), original.components())
+
+
 @pytest.mark.parametrize(
     "dim",
     [
