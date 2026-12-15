@@ -28,7 +28,8 @@ class OPA(BaseModelSingleSet):
     standardize : bool, default=False
         Whether to standardize the input data.
     use_coslat : bool, default=False
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     n_pca_modes : int
         Number of modes to be computed in the pre-processing step using EOF.
     compute : bool, default=True

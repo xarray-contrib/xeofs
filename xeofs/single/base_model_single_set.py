@@ -27,7 +27,8 @@ class BaseModelSingleSet(BaseModel):
     standardize: bool, default=False
         Whether to standardize the input data.
     use_coslat: bool, default=False
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     check_nans : bool, default=True
         If True, remove full-dimensional NaN features from the data, check to ensure
         that NaN features match the original fit data during transform, and check
@@ -136,7 +137,11 @@ class BaseModelSingleSet(BaseModel):
             Specify the sample dimensions. The remaining dimensions
             will be treated as feature dimensions.
         weights: DataObject | None, default=None
-            Weighting factors for the input data.
+            Feature multipliers applied after any latitude weighting.
+            Multiplying a feature by a factor scales its variance by the
+            square of that factor. For area-weighted EOFs on an irregular
+            grid, set ``use_coslat=False`` and pass ``weights=np.sqrt(area)``,
+            where ``area`` contains the grid cell areas.
 
         """
         # Check for invalid types
@@ -235,7 +240,9 @@ class BaseModelSingleSet(BaseModel):
             Specify the sample dimensions. The remaining dimensions
             will be treated as feature dimensions.
         weights: DataObject | None, default=None
-            Weighting factors for the input data.
+            Feature multipliers passed to :meth:`fit`. For area-weighted EOFs
+            on an irregular grid, use ``weights=np.sqrt(area)`` with
+            ``use_coslat=False``.
         **kwargs
             Additional keyword arguments to pass to the transform method.
 
