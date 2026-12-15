@@ -56,7 +56,8 @@ class SparsePCA(BaseModelSingleSet):
     standardize : bool, default=False
         Whether to standardize the input data, i.e., each feature will have a variance of 1.
     use_coslat : bool, default=False
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     sample_name : str, default="sample"
         Name of the sample dimension.
     feature_name : str, default="feature"

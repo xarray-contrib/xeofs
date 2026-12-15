@@ -26,7 +26,8 @@ class EOF(BaseModelSingleSet):
     standardize: bool, default=False
         Whether to standardize the input data.
     use_coslat: bool, default=False
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     sample_name: str, default="sample"
         Name of the sample dimension.
     feature_name: str, default="feature"
@@ -45,8 +46,11 @@ class EOF(BaseModelSingleSet):
 
     Examples
     --------
-    >>> model = xe.single.EOF(n_modes=5)
-    >>> model.fit(X)
+    For data ``X`` with dimensions ``time`` and ``cell``, let ``area`` be a
+    DataArray of grid cell areas along ``cell``.
+
+    >>> model = xe.single.EOF(n_modes=5, use_coslat=False)
+    >>> model.fit(X, dim="time", weights=np.sqrt(area))
     >>> scores = model.scores()
 
     """
@@ -264,7 +268,8 @@ class ComplexEOF(EOF):
     standardize : bool
         Whether to standardize the input data.
     use_coslat : bool
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     sample_name: str, default="sample"
         Name of the sample dimension.
     feature_name: str, default="feature"
@@ -480,7 +485,8 @@ class HilbertEOF(ComplexEOF):
     standardize : bool
         Whether to standardize the input data.
     use_coslat : bool
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     sample_name: str, default="sample"
         Name of the sample dimension.
     feature_name: str, default="feature"

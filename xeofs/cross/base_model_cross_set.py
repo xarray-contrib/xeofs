@@ -25,7 +25,8 @@ class BaseModelCrossSet(BaseModel):
     standardize: bool, default=False
         Whether to standardize the input data.
     use_coslat: bool, default=False
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     check_nans : bool, default=True
         If True, remove full-dimensional NaN features from the data, check to
         ensure that NaN features match the original fit data during transform,

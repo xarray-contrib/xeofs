@@ -36,7 +36,8 @@ class POP(BaseModelSingleSet):
     standardize: bool, default=False
         Whether to standardize the input data.
     use_coslat: bool, default=False
-        Whether to use cosine of latitude for scaling.
+        Whether to scale each grid point by the square root of the cosine
+        of its latitude. Latitude coordinates are in degrees.
     use_pca : bool, default=False
         If True, perform PCA to reduce the dimensionality of the data.
     n_pca_modes : int | float | str, default=0.999
