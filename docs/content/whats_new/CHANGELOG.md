@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [unreleased]
+
+### 🔖 Documentation
+
+- clarify square-root area weighting in EOF analysis (#271) - ([2d6f409](https://github.com/nicrie/xeofs/commit/2d6f409a4a348e48f62edd0131f2e55076a1bd86)) - UWay
+
+---
 ## [3.0.10](https://github.com/nicrie/xeofs/compare/v3.0.9..v3.0.10) - 2026-12-11
 
 ### 🐛 Bug Fixes
