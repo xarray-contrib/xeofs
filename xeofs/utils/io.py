@@ -60,8 +60,8 @@ def _sanitize_attrs_nc(dt: xr.DataTree) -> xr.DataTree:
 
 def _should_desanitize(attr: Any) -> bool:
     return isinstance(attr, str) and (
-        (attr[0] == "{" and attr[-1] == "}")
-        or (attr[0] == "[" and attr[-1] == "]")
+        (attr.startswith("{") and attr.endswith("}"))
+        or (attr.startswith("[") and attr.endswith("]"))
         or attr in ["True", "False"]
         or attr == "None"
     )
