@@ -3,7 +3,11 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
-## [unreleased]
+## [3.0.11](https://github.com/nicrie/xeofs/compare/v3.0.10..v3.0.11) - 2026-12-19
+
+### 🐛 Bug Fixes
+
+- raise clear error when saving complex models with netcdf4 (#272) - ([e69b8f2](https://github.com/nicrie/xeofs/commit/e69b8f2f7f12cc68d91a6400cd555bb3c3faa572)) - DINESH KUMAR
 
 ### 🔖 Documentation
 
