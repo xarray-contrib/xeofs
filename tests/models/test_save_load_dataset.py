@@ -16,7 +16,7 @@ from xeofs.cross import (
     HilbertMCARotator,
     MCARotator,
 )
-from xeofs.single import EOF, POP, EOFRotator, SparsePCA
+from xeofs.single import EOF, POP, EOFRotator, HilbertEOF, SparsePCA
 
 from ..utilities import skip_if_missing_engine
 
@@ -99,3 +99,21 @@ def test_save_load_cross_set_model(model_name, engine, mock_dataset, tmp_path):
             original.transform(X, Y), loaded.transform(X, Y)
         ):
             xr.testing.assert_allclose(scores_original, scores_loaded)
+
+
+@pytest.mark.parametrize(
+    "make_model",
+    [
+        lambda X: HilbertEOF(n_modes=2).fit(X, "time"),
+        lambda X: POP(n_modes=2).fit(X, "time"),
+    ],
+    ids=["HilbertEOF", "POP"],
+)
+def test_save_complex_model_netcdf4_raises_clear_error(
+    make_model, mock_dataset, tmp_path
+):
+    model = make_model(mock_dataset)
+    out = tmp_path / "complex_model.nc"
+    with pytest.raises(ValueError, match="netcdf4.*zarr.*h5netcdf"):
+        model.save(out, engine="netcdf4")
+    assert not out.exists()

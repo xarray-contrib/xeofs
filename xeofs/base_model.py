@@ -125,10 +125,18 @@ class BaseModel(ABC):
             Whether or not to save the full input data along with the fitted components.
         engine : {"zarr", "netcdf4", "h5netcdf"}, default="zarr"
             Xarray backend engine to use for writing the saved model.
+            Complex-valued models (e.g., Hilbert or POP models) do not support
+            `engine="netcdf4"`; use `engine="zarr"` or `engine="h5netcdf"` instead.
         **kwargs
             Additional keyword arguments to pass to `DataTree.to_netcdf()` or `DataTree.to_zarr()`.
 
         """
+        if self.uses_complex and engine == "netcdf4":
+            raise ValueError(
+                "Saving complex-valued models with engine='netcdf4' is not supported. "
+                "Please use engine='zarr' or engine='h5netcdf' instead."
+            )
+
         self.compute()
 
         dt = self.serialize()
