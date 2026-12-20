@@ -34,6 +34,23 @@ def test_init():
     assert bootstrapper._params["seed"] == 7
 
 
+def test_custom_dimension_names(mock_data_array):
+    # Use two features so both modes are computed by exact SVD.
+    data = mock_data_array.isel(lat=0, lon=slice(2))
+
+    def bootstrap(model):
+        model.fit(data, dim="time")
+        bootstrapper = EOFBootstrapper(n_bootstraps=3, seed=7)
+        bootstrapper.fit(model)
+        return bootstrapper
+
+    expected = bootstrap(EOF())
+    actual = bootstrap(EOF(sample_name="observations", feature_name="cells"))
+
+    xr.testing.assert_allclose(actual.scores(), expected.scores())
+    xr.testing.assert_allclose(actual.components(), expected.components())
+
+
 @pytest.mark.parametrize(
     "data, dim",
     [
