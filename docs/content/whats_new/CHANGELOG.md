@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.0.13](https://github.com/nicrie/xeofs/compare/v3.0.12..v3.0.13) - 2026-12-20
+
+### 🐛 Bug Fixes
+
+- preserve empty string attributes when loading NetCDF models (#270) - ([c4a7d19](https://github.com/nicrie/xeofs/commit/c4a7d19f7867e2e355da5fe2bac51def21d0c472)) - Ziyan Zhuang
+
+---
 ## [3.0.12](https://github.com/nicrie/xeofs/compare/v3.0.11..v3.0.12) - 2026-12-20
 
 ### 🐛 Bug Fixes
