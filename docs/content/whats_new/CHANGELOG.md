@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.0.12](https://github.com/nicrie/xeofs/compare/v3.0.11..v3.0.12) - 2026-12-20
+
+### 🐛 Bug Fixes
+
+- respect custom dimension names when bootstrapping EOF models (#273) - ([7c6cc05](https://github.com/nicrie/xeofs/commit/7c6cc05d90f1b0c2b445e18b32d9901c13da2cfc)) - Siyan Zhao
+
+---
 ## [3.0.11](https://github.com/nicrie/xeofs/compare/v3.0.10..v3.0.11) - 2026-12-19
 
 ### 🐛 Bug Fixes
