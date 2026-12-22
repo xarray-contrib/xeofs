@@ -4,6 +4,8 @@ import xarray as xr
 
 import xeofs as xe
 
+from ..utilities import skip_if_missing_engine
+
 
 @pytest.fixture
 def small_data():
@@ -48,6 +50,7 @@ def test_eof_family_n_modes_all(small_data, model_cls):
 
 
 def test_eof_n_modes_all_save_load(small_data, tmp_path):
+    skip_if_missing_engine("zarr")
     model = xe.single.EOF(n_modes="all")
     model.fit(small_data, dim="time")
     path = tmp_path / "eof_all.zarr"
@@ -87,6 +90,7 @@ def test_sparse_pca_n_modes_all(small_data):
 
 @pytest.mark.parametrize("model_cls", [xe.cross.MCA, xe.cross.CCA, xe.cross.CPCCA])
 def test_cross_models_n_modes_all(small_data_pair, model_cls):
+    pytest.importorskip("statsmodels")
     X, Y = small_data_pair
     model_all = model_cls(n_modes="all", use_pca=False)
     model_all.fit(X, Y, dim="time")
@@ -96,6 +100,7 @@ def test_cross_models_n_modes_all(small_data_pair, model_cls):
 
 
 def test_mca_rotator_n_modes_all(small_data_pair):
+    pytest.importorskip("statsmodels")
     X, Y = small_data_pair
     model = xe.cross.MCA(n_modes="all", use_pca=False)
     model.fit(X, Y, dim="time")
