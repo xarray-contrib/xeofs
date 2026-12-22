@@ -20,8 +20,8 @@ class ExtendedEOF(EOF):
 
     Parameters
     ----------
-    n_modes : int
-        Number of modes to be computed.
+    n_modes : int | str
+        Number of modes to be computed. If ``"all"``, all modes are computed.
     tau : int
         Time delay used to construct a time-delayed version of the original time series.
     embedding : int
@@ -60,10 +60,10 @@ class ExtendedEOF(EOF):
 
     def __init__(
         self,
-        n_modes: int,
+        n_modes: float | str,
         tau: int,
         embedding: int,
-        n_pca_modes: int | None = None,
+        n_pca_modes: float | str | None = None,
         center: bool = True,
         standardize: bool = False,
         use_coslat: bool = False,

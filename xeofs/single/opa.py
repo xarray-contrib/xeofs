@@ -19,8 +19,9 @@ class OPA(BaseModelSingleSet):
 
     Parameters
     ----------
-    n_modes : int
-        Number of optimal persistence patterns (OPP) to be computed.
+    n_modes : int | str
+        Number of optimal persistence patterns (OPP) to be computed. If ``"all"``,
+        all modes are computed.
     tau_max : int
         Maximum time lag for the computation of the covariance matrix.
     center : bool, default=True
@@ -69,13 +70,13 @@ class OPA(BaseModelSingleSet):
 
     def __init__(
         self,
-        n_modes: int,
+        n_modes: int | str,
         tau_max: int,
         center: bool = True,
         standardize: bool = False,
         use_coslat: bool = False,
         check_nans: bool = True,
-        n_pca_modes: int = 100,
+        n_pca_modes: int | str = 100,
         compute: bool = True,
         sample_name: str = "sample",
         feature_name: str = "feature",
@@ -85,7 +86,11 @@ class OPA(BaseModelSingleSet):
     ):
         if solver_kwargs is None:
             solver_kwargs = {}
-        if n_modes > n_pca_modes:
+        if (
+            isinstance(n_modes, int)
+            and isinstance(n_pca_modes, int)
+            and n_modes > n_pca_modes
+        ):
             raise ValueError(
                 f"n_modes must be smaller or equal to n_pca_modes (n_modes={n_modes}, n_pca_modes={n_pca_modes})"
             )

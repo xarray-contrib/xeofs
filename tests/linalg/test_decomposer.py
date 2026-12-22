@@ -409,3 +409,57 @@ def test_dask_array_based_on_target_variance(mock_dask_data_array, solver):
     with pytest.raises(ValueError, match=err_msg):
         assert data_is_dask(mock_dask_data_array)
         decomposer.fit(mock_dask_data_array)
+
+
+@pytest.mark.parametrize("solver", ["auto", "full", "randomized"])
+def test_fit_n_modes_all_real(mock_data_array, solver):
+    rank = min(mock_data_array.shape)
+    decomposer = Decomposer(n_modes="all", solver=solver, random_state=42)
+    decomposer.fit(mock_data_array)
+    assert decomposer.U_.shape[1] == rank
+    assert decomposer.s_.shape[0] == rank
+    assert decomposer.V_.shape[1] == rank
+    assert list(decomposer.s_.mode.values) == list(range(1, rank + 1))
+
+
+@pytest.mark.parametrize("solver", ["auto", "full"])
+def test_fit_n_modes_all_complex(mock_complex_data_array, solver):
+    rank = min(mock_complex_data_array.shape)
+    decomposer = Decomposer(n_modes="all", solver=solver, random_state=42)
+    decomposer.fit(mock_complex_data_array)
+    assert decomposer.U_.shape[1] == rank
+    assert decomposer.s_.shape[0] == rank
+    assert decomposer.V_.shape[1] == rank
+
+
+def test_fit_n_modes_all_large_complex_auto():
+    rng = np.random.default_rng(42)
+    data = xr.DataArray(
+        rng.normal(size=(510, 4)) + 1j * rng.normal(size=(510, 4)),
+        dims=("sample", "feature"),
+    )
+    decomposer = Decomposer(n_modes="all", solver="auto")
+    decomposer.fit(data)
+    assert decomposer.s_.shape[0] == 4
+    assert decomposer.U_.shape == (510, 4)
+    assert decomposer.V_.shape == (4, 4)
+
+
+@pytest.mark.parametrize("solver", ["auto", "full", "randomized"])
+def test_fit_n_modes_all_dask(mock_dask_data_array, solver):
+    rank = min(mock_dask_data_array.shape)
+    decomposer = Decomposer(n_modes="all", solver=solver, compute=True, random_state=42)
+    decomposer.fit(mock_dask_data_array)
+    assert decomposer.U_.shape[1] == rank
+    assert decomposer.s_.shape[0] == rank
+    assert decomposer.V_.shape[1] == rank
+
+
+def test_fit_n_modes_all_refit_different_rank(mock_data_array):
+    decomposer = Decomposer(n_modes="all", solver="full")
+    decomposer.fit(mock_data_array)
+    assert decomposer.s_.shape[0] == min(mock_data_array.shape)
+
+    smaller = mock_data_array.isel(feature=slice(0, 3))
+    decomposer.fit(smaller)
+    assert decomposer.s_.shape[0] == 3

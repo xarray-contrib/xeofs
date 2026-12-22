@@ -34,8 +34,8 @@ class CPCCA(BaseModelCrossSet):
 
     Parameters
     ----------
-    n_modes : int, default=2
-        Number of modes to calculate.
+    n_modes : int | str, default=2
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     alpha : Sequence[float] | float, default=0.2
         Degree of whitening applied to the data. If float, the same value is
         applied to both data sets.
@@ -124,7 +124,7 @@ class CPCCA(BaseModelCrossSet):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         alpha: Sequence[float] | float = 0.2,
         standardize: Sequence[bool] | bool = False,
         use_coslat: Sequence[bool] | bool = False,
@@ -1053,8 +1053,8 @@ class ComplexCPCCA(CPCCA):
 
     Parameters
     ----------
-    n_modes : int, default=2
-        Number of modes to calculate.
+    n_modes : int | str, default=2
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     alpha : Sequence[float] | float, default=0.2
         Degree of whitening applied to the data. If float, the same value is
         applied to both data sets.
@@ -1132,7 +1132,7 @@ class ComplexCPCCA(CPCCA):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         alpha: Sequence[float] | float = 0.2,
         standardize: Sequence[bool] | bool = False,
         use_coslat: Sequence[bool] | bool = False,
@@ -1351,8 +1351,8 @@ class HilbertCPCCA(ComplexCPCCA):
 
     Parameters
     ----------
-    n_modes : int, default=2
-        Number of modes to calculate.
+    n_modes : int | str, default=2
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     alpha : Sequence[float] | float, default=0.2
         Degree of whitening applied to the data. If float, the same value is
         applied to both data sets.
@@ -1416,7 +1416,7 @@ class HilbertCPCCA(ComplexCPCCA):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         alpha: Sequence[float] | float = 0.2,
         padding: Sequence[str] | str | None = "exp",
         decay_factor: Sequence[float] | float = 0.2,

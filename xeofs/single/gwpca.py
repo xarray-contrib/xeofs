@@ -29,8 +29,8 @@ class GWPCA(BaseModelSingleSet):
 
     Parameters
     ----------
-    n_modes: int
-        Number of modes to calculate.
+    n_modes: int | str
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     bandwidth: float
         Bandwidth of the kernel function. Must be > 0.
     metric: str, default="haversine"
@@ -89,7 +89,7 @@ class GWPCA(BaseModelSingleSet):
 
     def __init__(
         self,
-        n_modes: int,
+        n_modes: int | str,
         bandwidth: float,
         metric: str = "haversine",
         kernel: str = "bisquare",
@@ -182,9 +182,17 @@ class GWPCA(BaseModelSingleSet):
 
         xy = xy[is_no_nan_sample]
 
+        rank = min(X.shape)
+        if self.n_modes == "all":
+            n_modes = rank
+        elif isinstance(self.n_modes, int):
+            n_modes = self.n_modes
+        else:
+            raise ValueError("n_modes must be an integer or 'all'")
+
         # Iterate over all samples
         kwargs = {
-            "n_modes": self.n_modes,
+            "n_modes": n_modes,
             "metric": self.metric,
             "kernel": self.kernel,
             "bandwidth": self.bandwidth,
@@ -209,13 +217,13 @@ class GWPCA(BaseModelSingleSet):
             {
                 self.sample_name: X[self.sample_name],
                 self.feature_name: X[self.feature_name],
-                "mode": np.arange(1, self.n_modes + 1),
+                "mode": np.arange(1, n_modes + 1),
             }
         )
         exp_var = exp_var.assign_coords(
             {
                 self.sample_name: X[self.sample_name],
-                "mode": np.arange(1, self.n_modes + 1),
+                "mode": np.arange(1, n_modes + 1),
             }
         )
         tot_var = tot_var.assign_coords({self.sample_name: X[self.sample_name]})

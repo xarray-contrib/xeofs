@@ -18,8 +18,8 @@ class BaseModelCrossSet(BaseModel):
 
     Parameters:
     -------------
-    n_modes: int
-        Number of modes to calculate.
+    n_modes: int | str
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     center: bool, default=True
         Whether to center the input data.
     standardize: bool, default=False
@@ -68,7 +68,7 @@ class BaseModelCrossSet(BaseModel):
 
     def __init__(
         self,
-        n_modes: int,
+        n_modes: float | str,
         center: Sequence[bool] | bool = True,
         standardize: Sequence[bool] | bool = False,
         use_coslat: Sequence[bool] | bool = False,
