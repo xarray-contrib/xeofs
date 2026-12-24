@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.0.14](https://github.com/nicrie/xeofs/compare/v3.0.13..v3.0.14) - 2026-12-24
+
+### 🐛 Bug Fixes
+
+- respect custom dimension names in ExtendedEOF and OPA (#275) - ([fd70c59](https://github.com/nicrie/xeofs/commit/fd70c5903e10b3e0df29e752d1808c1e7c22b03d)) - JING Huihao
+
+---
 ## [3.0.13](https://github.com/nicrie/xeofs/compare/v3.0.12..v3.0.13) - 2026-12-20
 
 ### 🐛 Bug Fixes
