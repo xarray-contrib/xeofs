@@ -348,6 +348,27 @@ def test_scores_dataarray_list(dim, mock_data_array_list):
     )
 
 
+@pytest.mark.parametrize("n_pca_modes", [None, 18])
+def test_custom_dimension_names(n_pca_modes, mock_data_array):
+    # Use exact SVD in both steps so the two fits are comparable.
+    def fit(**kwargs):
+        model = ExtendedEOF(
+            n_modes=2,
+            tau=2,
+            embedding=3,
+            n_pca_modes=n_pca_modes,
+            solver="full",
+            **kwargs,
+        )
+        return model.fit(mock_data_array, dim="time")
+
+    expected = fit()
+    actual = fit(sample_name="observations", feature_name="cells")
+
+    xr.testing.assert_allclose(actual.scores(), expected.scores())
+    xr.testing.assert_allclose(actual.components(), expected.components())
+
+
 def test_get_params():
     """Tests the get_params method of the ExtendedEOF class"""
     eof = ExtendedEOF(n_modes=5, tau=2, embedding=2)
