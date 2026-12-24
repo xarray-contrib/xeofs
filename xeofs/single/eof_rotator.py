@@ -123,13 +123,14 @@ class EOFRotator(EOF):
         self.sorted = False
 
         n_modes = self._params.get("n_modes")
+        mode_slice = slice(1, None) if n_modes == "all" else slice(1, n_modes)
         power = self._params.get("power")
         max_iter = self._params.get("max_iter")
         rtol = self._params.get("rtol")
 
         # Select modes to rotate
-        components = model.data["components"].sel(mode=slice(1, n_modes))
-        expvar = model.explained_variance().sel(mode=slice(1, n_modes))
+        components = model.data["components"].sel(mode=mode_slice)
+        expvar = model.explained_variance().sel(mode=mode_slice)
 
         # Rotate loadings
         loadings = components * np.sqrt(expvar)
@@ -165,8 +166,8 @@ class EOFRotator(EOF):
         norms.name = "singular_values"
 
         # Get unrotated, normalized scores
-        svals = model.data["norms"].sel(mode=slice(1, n_modes))
-        scores = model.data["scores"].sel(mode=slice(1, n_modes))
+        svals = model.data["norms"].sel(mode=mode_slice)
+        scores = model.data["scores"].sel(mode=mode_slice)
         scores = scores / svals
         # Rotate scores
         RinvT = self._compute_rot_mat_inv_trans(
@@ -226,13 +227,12 @@ class EOFRotator(EOF):
 
     def _transform_algorithm(self, X: DataArray) -> DataArray:
         n_modes = self._params["n_modes"]
+        mode_slice = slice(1, None) if n_modes == "all" else slice(1, n_modes)
 
-        svals = self.model_data["singular_values"].sel(
-            mode=slice(1, self._params["n_modes"])
-        )
+        svals = self.model_data["singular_values"].sel(mode=mode_slice)
         pseudo_norms = self.data["norms"]
         # Select the (non-rotated) singular vectors of the first dataset
-        components = self.model_data["components"].sel(mode=slice(1, n_modes))
+        components = self.model_data["components"].sel(mode=mode_slice)
 
         # Compute non-rotated scores by projecting the data onto non-rotated components
         projections = xr.dot(X, components) / svals

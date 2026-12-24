@@ -19,8 +19,8 @@ class EOF(BaseModelSingleSet):
 
     Parameters
     ----------
-    n_modes: int, default=10
-        Number of modes to calculate.
+    n_modes: int | str, default=10
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     center: bool, default=True
         Whether to center the input data.
     standardize: bool, default=False
@@ -57,7 +57,7 @@ class EOF(BaseModelSingleSet):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         center: bool = True,
         standardize: bool = False,
         use_coslat: bool = False,
@@ -311,7 +311,7 @@ class ComplexEOF(EOF):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         center: bool = True,
         standardize: bool = False,
         use_coslat: bool = False,
@@ -521,7 +521,7 @@ class HilbertEOF(ComplexEOF):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         padding: str = "exp",
         decay_factor: float = 0.2,
         center: bool = True,

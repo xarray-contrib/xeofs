@@ -23,8 +23,8 @@ class CCA(CPCCA):
 
     Parameters
     ----------
-    n_modes : int, default=2
-        Number of modes to calculate.
+    n_modes : int | str, default=2
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     standardize : Squence[bool] | bool, default=False
         Whether to standardize the input data. Generally not recommended as
         standardization can be managed by the degree of whitening.
@@ -84,7 +84,7 @@ class CCA(CPCCA):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         standardize: Sequence[bool] | bool = False,
         use_coslat: Sequence[bool] | bool = False,
         check_nans: Sequence[bool] | bool = True,
@@ -143,8 +143,8 @@ class ComplexCCA(ComplexCPCCA, CCA):
 
     Parameters
     ----------
-    n_modes : int, default=2
-        Number of modes to calculate.
+    n_modes : int | str, default=2
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     standardize : Squence[bool] | bool, default=False
         Whether to standardize the input data. Generally not recommended as
         standardization can be managed by the degree of whitening.
@@ -202,7 +202,7 @@ class ComplexCCA(ComplexCPCCA, CCA):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         standardize: Sequence[bool] | bool = False,
         use_coslat: Sequence[bool] | bool = False,
         check_nans: Sequence[bool] | bool = True,
@@ -265,8 +265,8 @@ class HilbertCCA(HilbertCPCCA, ComplexCCA):
 
     Parameters
     ----------
-    n_modes : int, default=2
-        Number of modes to calculate.
+    n_modes : int | str, default=2
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     padding : Sequence[str] | str | None, default="exp"
         Padding method for the Hilbert transform. Available options are: - None:
         no padding - "exp": exponential decay
@@ -320,7 +320,7 @@ class HilbertCCA(HilbertCPCCA, ComplexCCA):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: float | str = 2,
         padding: Sequence[str] | str | None = "exp",
         decay_factor: Sequence[float] | float = 0.2,
         standardize: Sequence[bool] | bool = False,
