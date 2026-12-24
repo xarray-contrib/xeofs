@@ -212,6 +212,18 @@ def test_scores_dataarray_list(dim, mock_data_array_list, opa_model):
     )
 
 
+def test_custom_dimension_names(mock_data_array):
+    def fit(**kwargs):
+        model = OPA(n_modes=3, tau_max=3, n_pca_modes=19, **kwargs)
+        return model.fit(mock_data_array, dim="time")
+
+    expected = fit()
+    actual = fit(sample_name="observations", feature_name="cells")
+
+    xr.testing.assert_allclose(actual.scores(), expected.scores())
+    xr.testing.assert_allclose(actual.components(), expected.components())
+
+
 def test_get_params(opa_model):
     """Tests the get_params method of the OPA class"""
     # Test get_params method
