@@ -52,7 +52,9 @@ class MultiIndexConverter(Transformer):
 
         return X_transformed
 
-    def _inverse_transform(self, X: DataVarBound, reference: str) -> DataVarBound:
+    def _inverse_transform(
+        self, X: DataVarBound, reference: str, *, preserve_existing: bool = False
+    ) -> DataVarBound:
         X_inverse_transformed = X.copy(deep=True)
 
         match reference:
@@ -61,18 +63,23 @@ class MultiIndexConverter(Transformer):
             case "transform":
                 reference_indexes = self.coords_from_transform
 
-        # Restore original MultiIndexes
         for dim, original_index in reference_indexes.items():
-            if dim in X_inverse_transformed.dims:
-                X_inverse_transformed.coords[dim] = original_index
-                # Set indexes to original MultiIndexes
-                indexes = [idx for idx in original_index.indexes if idx != dim]
-                X_inverse_transformed = X_inverse_transformed.set_index({dim: indexes})
+            if dim not in X_inverse_transformed.dims:
+                continue
+            if preserve_existing and isinstance(
+                X_inverse_transformed.indexes.get(dim), pd.MultiIndex
+            ):
+                # Reconstructed data can already carry sample indexes from the scores.
+                continue
+            X_inverse_transformed.coords[dim] = original_index
+            # Set indexes to original MultiIndexes
+            indexes = [idx for idx in original_index.indexes if idx != dim]
+            X_inverse_transformed = X_inverse_transformed.set_index({dim: indexes})
 
         return X_inverse_transformed
 
     def inverse_transform_data(self, X: DataVarBound) -> DataVarBound:
-        return self._inverse_transform(X, reference="fit")
+        return self._inverse_transform(X, reference="fit", preserve_existing=True)
 
     def inverse_transform_components(self, X: DataVarBound) -> DataVarBound:
         return self._inverse_transform(X, reference="fit")

@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import pytest
 import xarray as xr
 
@@ -417,6 +418,41 @@ def test_transform(dim, mock_data_array):
 
     # Ensure that the new projections are not NaNs
     assert np.all(new_projections.notnull().values), "New projections contain NaNs"
+
+
+@pytest.mark.parametrize("as_list", [False, True])
+def test_inverse_transform_preserves_sample_multiindex(as_list):
+    feature_index = pd.MultiIndex.from_tuples(
+        [("left", 10), ("right", 20)], names=["sensor", "height"]
+    )
+
+    def make_data(values, region):
+        sample_index = pd.MultiIndex.from_product(
+            [[region], range(len(values))], names=["region", "step"]
+        )
+        coords = xr.Coordinates.from_pandas_multiindex(sample_index, "sample")
+        coords.update(xr.Coordinates.from_pandas_multiindex(feature_index, "feature"))
+        return xr.DataArray(values, dims=("sample", "feature"), coords=coords)
+
+    def model_input(data):
+        return [data] if as_list else data
+
+    train = make_data([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [2.0, 3.0]], "train")
+    first = make_data([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0], [7.0, 8.0]], "first")
+    second = make_data([[3.0, 1.0], [5.0, 3.0]], "second")
+    model = EOF(n_modes=2, solver="full").fit(model_input(train), dim="sample")
+    first_scores = model.transform(model_input(first))
+    second_scores = model.transform(model_input(second))
+
+    for scores, expected in (
+        (first_scores, first),
+        (second_scores, second),
+        (model.scores().isel(sample=[3, 0]), train.isel(sample=[3, 0])),
+    ):
+        reconstructed = model.inverse_transform(scores)
+        if as_list:
+            [reconstructed] = reconstructed
+        xr.testing.assert_allclose(reconstructed, expected)
 
 
 @pytest.mark.parametrize(
