@@ -58,6 +58,50 @@ def test_decorrelation_time(dim, mock_data_array, opa_model):
     assert (decorrelation_time > 0).all()
 
 
+@pytest.mark.parametrize("use_dask", [False, True])
+def test_negative_decorrelation_time(use_dask):
+    """An oscillation with a negative decorrelation time is the least persistent"""
+    rng = np.random.default_rng(1)
+    n_samples, tau_max = 1000, 10
+    time = np.arange(n_samples)
+    noise = rng.normal(size=(n_samples, 2))
+    # AR(1) process with a decorrelation time of about 2
+    red_noise = np.zeros(n_samples)
+    for i in range(1, n_samples):
+        red_noise[i] = 0.6 * red_noise[i - 1] + noise[i, 0]
+    oscillation = np.cos(2 * np.pi * time / 14)
+    signals = np.stack([oscillation, red_noise, noise[:, 1]], axis=1)
+    signals = (signals - signals.mean(0)) / signals.std(0)
+    data = xr.DataArray(
+        signals @ np.linalg.qr(rng.normal(size=(3, 3)))[0].T,
+        dims=("time", "x"),
+        coords={"time": time, "x": np.arange(3)},
+    )
+    if use_dask:
+        data = data.chunk({"time": 250})
+
+    model = OPA(n_modes=3, tau_max=tau_max, n_pca_modes=3, solver="full")
+    model.fit(data, "time")
+
+    # Most persistent first: red noise, white noise, oscillation
+    scores = model.scores().transpose("time", "mode").values
+    corr = abs(np.corrcoef(scores.T, signals.T)[:3, 3:])
+    assert corr.argmax(axis=1).tolist() == [1, 2, 0]
+
+    # The decorrelation times are those of the time series of the patterns
+    weights = np.ones(tau_max + 1)
+    weights[[0, -1]] = 0.5
+    expected = [
+        sum(
+            w * (s[: n_samples - tau] @ s[tau:]) / (n_samples - tau - 1)
+            for tau, w in enumerate(weights)
+        )
+        for s in scores.T
+    ]
+    np.testing.assert_allclose(model.decorrelation_time().values, expected, rtol=1e-6)
+    assert expected[2] < 0
+
+
 @pytest.mark.parametrize(
     "dim",
     [
