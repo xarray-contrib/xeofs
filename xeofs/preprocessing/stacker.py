@@ -46,6 +46,7 @@ class Stacker(Transformer):
         self.dims_out = (sample_name, feature_name)
         self.dims_mapping = {}
         self.dims_mapping.update({d: () for d in self.dims_out})
+        self.variable_dims = {}
         self.coords_in = {}
         self.coords_out = {}
         self.data_type = None
@@ -55,6 +56,7 @@ class Stacker(Transformer):
             "dims_in": self.dims_in,
             "dims_out": self.dims_out,
             "dims_mapping": self.dims_mapping,
+            "variable_dims": self.variable_dims,
             "coords_in": self.coords_in,
             "coords_out": self.coords_out,
             "data_type": self.data_type,
@@ -254,6 +256,31 @@ class Stacker(Transformer):
         X = self._reorder_dims(X)
         return X
 
+    def _unstack_dataset(self, data: DataArray, dim: str) -> DataSet:
+        if not self.variable_dims:
+            ds = data.to_unstacked_dataset(dim, "variable").unstack()
+            return self._reorder_dims(ds)
+
+        # to_stacked_array pads absent levels of the feature index. Remove
+        # them before aligning variables so they cannot overwrite real cells.
+        feature_dims = self.dims_mapping[dim]
+        groups = data.groupby("variable").groups
+        variables = {}
+        for name, dims in self.variable_dims.items():
+            array = data.isel({dim: groups[name]})
+            levels = [d for d in feature_dims if d in dims]
+            missing = [d for d in feature_dims if d not in dims]
+            array = array.reset_index(["variable", *missing], drop=True)
+            if not levels:
+                array = array.squeeze(dim, drop=True)
+            elif len(levels) == 1:
+                array = array.rename({dim: levels[0]})
+            variables[name] = array.unstack().transpose(
+                ..., *dims, missing_dims="ignore"
+            )
+        coords = {d: self.coords_in[d] for d in feature_dims}
+        return xr.Dataset(variables, coords=coords)
+
     def _unstack_to_dataset_data(self, X: DataArray) -> DataSet:
         """Unstack `sample` and `feature` dimension of an DataArray to its original dimensions."""
         sample_name = self.sample_name
@@ -263,15 +290,10 @@ class Stacker(Transformer):
         if has_only_one_sample_dim:
             X = X.rename({sample_name: self.dims_mapping[sample_name][0]})
 
-        ds: DataSet = X.to_unstacked_dataset(feature_name, "variable").unstack()
-        ds = self._reorder_dims(ds)
-        return ds
+        return self._unstack_dataset(X, feature_name)
 
     def _unstack_to_dataset_components(self, data: DataArray) -> DataSet:
-        feature_name = self.feature_name
-        ds: DataSet = data.to_unstacked_dataset(feature_name, "variable").unstack()
-        ds = self._reorder_dims(ds)
-        return ds
+        return self._unstack_dataset(data, self.feature_name)
 
     def _type_name(self, X):
         """Store data type as a str so it is easily serializable."""
@@ -302,6 +324,12 @@ class Stacker(Transformer):
                 self.feature_name: feature_dims,
             }
         )
+
+        self.variable_dims = {}
+        if isinstance(X, xr.Dataset) and any(
+            var.ndim != len(X.sizes) for var in X.data_vars.values()
+        ):
+            self.variable_dims = {name: var.dims for name, var in X.data_vars.items()}
 
         # Set dimensions and coordinates. Store the dimension names as a tuple:
         # for a Dataset, `X.dims` is a mapping of names to sizes, which
