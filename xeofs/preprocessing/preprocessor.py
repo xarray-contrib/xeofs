@@ -199,6 +199,12 @@ class Preprocessor(Transformer):
         X = convert_to_list(X)
         self.n_data = len(X)
         sample_dims, feature_dims = get_dims(X, sample_dims)
+        # A restored sample dimension must be distinct from the stacked feature axis.
+        if self.feature_name in sample_dims:
+            raise ValueError(
+                f"Internal feature_name {self.feature_name!r} matches an input sample dimension. "
+                "Choose a different feature_name."
+            )
 
         # For each DataArray a list of feature dimensions must be provided
         _check_parameter_number("feature_dims", feature_dims, self.n_data)

@@ -7,6 +7,24 @@ from xeofs.single import EOF, ComplexEOF, HilbertEOF
 from ...utilities import skip_if_missing_engine
 
 
+@pytest.mark.parametrize("as_dataset", [False, True])
+@pytest.mark.parametrize("feature_name", ["feature", "stacked_feature"])
+def test_fit_rejects_sample_dim_matching_internal_feature_name(
+    as_dataset, feature_name
+):
+    values = xr.DataArray(
+        np.random.default_rng(0).normal(size=(8, 2)),
+        dims=(feature_name, "station"),
+        coords={feature_name: np.arange(8), "station": [10, 20]},
+        name="air",
+    )
+    data = values.to_dataset() if as_dataset else values
+    model = EOF(n_modes=2, solver="full", feature_name=feature_name)
+
+    with pytest.raises(ValueError, match=f"{feature_name!r}.*sample dimension"):
+        model.fit(data, dim=feature_name)
+
+
 def test_init():
     """Tests the initialization of the EOF class"""
     eof = EOF(n_modes=5, standardize=True, use_coslat=True)
