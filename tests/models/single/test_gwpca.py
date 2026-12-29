@@ -52,3 +52,12 @@ def test_fit(mock_data_array, kernel):
 def test_fit_invalid(mock_data_array, metric, kernel, bandwidth):
     with pytest.raises(ValueError):
         xe.single.GWPCA(n_modes=2, metric=metric, kernel=kernel, bandwidth=bandwidth)
+
+
+def test_fit_too_many_sample_dims(mock_data_array):
+    data = mock_data_array.expand_dims(member=[0, 1])
+    gwpca = xe.single.GWPCA(
+        n_modes=2, metric="haversine", kernel="gaussian", bandwidth=5000
+    )
+    with pytest.raises(ValueError, match="to be <= 2, but got 3"):
+        gwpca.fit(data, dim=("member", "lat", "lon"))

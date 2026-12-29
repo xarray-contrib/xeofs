@@ -165,7 +165,7 @@ class GWPCA(BaseModelSingleSet):
 
         else:
             raise ValueError(
-                "GWPCA requires number of sample dimensions to be <= 2, but got {n_sample_dims}."
+                f"GWPCA requires number of sample dimensions to be <= 2, but got {n_sample_dims}."
             )
 
         # 2. Remove NaN samples from sample indexes
