@@ -19,6 +19,7 @@ from scipy.linalg import eigh
 from sklearn.base import BaseEstimator
 from sklearn.utils.validation import FLOAT_DTYPES
 
+from .._citation import SOFTWARE_CITATION_URL
 from .._version import __version__
 from ..preprocessing.preprocessor import Preprocessor
 from ..single import EOF
@@ -81,6 +82,7 @@ class CCABaseModel(BaseEstimator):
             {
                 "software": "xeofs",
                 "version": __version__,
+                "software_citation": SOFTWARE_CITATION_URL,
                 "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             }
         )

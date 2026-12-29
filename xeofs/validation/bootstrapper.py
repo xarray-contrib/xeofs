@@ -6,6 +6,7 @@ import numpy as np
 import xarray as xr
 from tqdm import trange
 
+from .._citation import SOFTWARE_CITATION_URL
 from .._version import __version__
 from ..data_container import DataContainer
 from ..single import EOF
@@ -28,6 +29,7 @@ class _BaseBootstrapper(ABC):
             {
                 "software": "xeofs",
                 "version": __version__,
+                "software_citation": SOFTWARE_CITATION_URL,
                 "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             }
         )

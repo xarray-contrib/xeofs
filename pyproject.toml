@@ -64,6 +64,7 @@ io = [
 homepage = "https://github.com/xarray-contrib/xeofs"
 repository = "https://github.com/xarray-contrib/xeofs"
 documentation = "https://xeofs.readthedocs.io/en/latest/"
+citation = "https://doi.org/10.21105/joss.06060"
 
 [build-system]
 build-backend = "setuptools.build_meta"
