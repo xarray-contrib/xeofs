@@ -110,3 +110,50 @@ def test_squared_covariance_fraction_conserved(alpha, use_pca):
     scf_rot_sum = scf_rot.sel(mode=slice(1, n_rot_modes)).sum()
 
     xr.testing.assert_allclose(scf_sum, scf_rot_sum)
+
+
+@pytest.mark.parametrize("power", [1, 2])
+@pytest.mark.parametrize("normalized", [True, False])
+@pytest.mark.parametrize(
+    "alpha,use_pca",
+    [
+        (1.0, False),
+        (0.5, False),
+        (0.0, False),
+        (1.0, True),
+        (0.5, True),
+        (0.0, True),
+    ],
+)
+def test_transform_matches_scores(alpha, use_pca, normalized, power):
+    X = generate_random_data((200, 10), seed=123)
+    Y = generate_random_data((200, 20), seed=321)
+
+    cpcca = CPCCA(n_modes=10, alpha=alpha, use_pca=use_pca, n_pca_modes="all")
+    cpcca.fit(X, Y, "sample")
+    rotator = CPCCARotator(n_modes=4, power=power)
+    rotator.fit(cpcca)
+
+    scores = rotator.scores(normalized=normalized)
+    projections = rotator.transform(X, Y, normalized=normalized)
+
+    xr.testing.assert_allclose(projections[0], scores[0])
+    xr.testing.assert_allclose(projections[1], scores[1])
+
+
+@pytest.mark.parametrize("alpha", [1.0, 0.5])
+def test_transform_unseen_data(alpha):
+    X = generate_random_data((200, 10), seed=123)
+    Y = generate_random_data((200, 20), seed=321)
+
+    cpcca = CPCCA(n_modes=10, alpha=alpha, use_pca=False)
+    cpcca.fit(X, Y, "sample")
+    rotator = CPCCARotator(n_modes=4)
+    rotator.fit(cpcca)
+
+    # The same values under new sample labels have the same scores
+    X_new = X.isel(sample=slice(0, 50)).assign_coords(sample=np.arange(1000, 1050))
+    expected = rotator.scores()[0].isel(sample=slice(0, 50))
+    expected = expected.assign_coords(sample=X_new.sample)
+
+    xr.testing.assert_allclose(rotator.transform(X_new), expected)

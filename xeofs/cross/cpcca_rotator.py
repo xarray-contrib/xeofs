@@ -320,31 +320,12 @@ class CPCCARotator(CPCCA):
 
         return self
 
-    def transform(
+    def _transform_algorithm(
         self,
-        X: DataObject | None = None,
-        Y: DataObject | None = None,
+        X: DataArray | None = None,
+        Y: DataArray | None = None,
         normalized: bool = False,
-    ) -> DataArray | list[DataArray]:
-        """Transform the data.
-
-        Parameters
-        ----------
-        X, Y: DataObject | None
-            Data to be transformed. At least one of them must be provided.
-        normalized: bool, default=False
-            Whether to return L2 normalized scores.
-
-        Returns
-        -------
-        Sequence[DataArray] | DataArray
-            Transformed data.
-
-        """
-        # raise error if no data is provided
-        if X is None and Y is None:
-            raise ValueError("No data provided. Please provide X and/or Y.")
-
+    ) -> dict[str, DataArray]:
         n_modes = self._params["n_modes"]
         rot_matrix = self.data["rotation_matrix"]
         RinvT = self._compute_rot_mat_inv_trans(
@@ -355,16 +336,11 @@ class CPCCARotator(CPCCA):
         scaling = self.model_data["singular_values"].sel(mode=slice(1, n_modes))
         scaling = np.sqrt(scaling)
 
-        results = []
+        results = {}
 
         if X is not None:
             # Select the (non-rotated) singular vectors of the first dataset
             comps1 = self.model_data["components1"].sel(mode=slice(1, n_modes))
-
-            # Preprocess the data
-            comps1 = self.whitener1.inverse_transform_components(comps1)
-            comps1 = self.pca1.inverse_transform_components(comps1)
-            X = self.preprocessor1.transform(X)
 
             # Compute non-rotated scores by projecting the data onto non-rotated components
             projections1 = xr.dot(X, comps1) / scaling
@@ -383,19 +359,11 @@ class CPCCARotator(CPCCA):
             if not normalized:
                 projections1 = projections1 * self.data["norm1"]
 
-            # Unstack the projections
-            projections1 = self.preprocessor1.inverse_transform_scores(projections1)
-
-            results.append(projections1)
+            results["X"] = projections1
 
         if Y is not None:
             # Select the (non-rotated) singular vectors of the second dataset
             comps2 = self.model_data["components2"].sel(mode=slice(1, n_modes))
-
-            # Preprocess the data
-            comps2 = self.whitener2.inverse_transform_components(comps2)
-            comps2 = self.pca2.inverse_transform_components(comps2)
-            Y = self.preprocessor2.transform(Y)
 
             # Compute non-rotated scores by project the data onto non-rotated components
             projections2 = xr.dot(Y, comps2) / scaling
@@ -414,17 +382,9 @@ class CPCCARotator(CPCCA):
             if not normalized:
                 projections2 = projections2 * self.data["norm2"]
 
-            # Unstack the projections
-            projections2 = self.preprocessor2.inverse_transform_scores(projections2)
+            results["Y"] = projections2
 
-            results.append(projections2)
-
-        if len(results) == 0:
-            raise ValueError("provide at least one of [`X`, `Y`]")
-        elif len(results) == 1:
-            return results[0]
-        else:
-            return results
+        return results
 
     def _post_compute(self):
         """Leave sorting until after compute because it can't be done lazily."""
