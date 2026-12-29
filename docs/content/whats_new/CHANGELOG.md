@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [unreleased]
+
+### 🔖 Documentation
+
+- introduce agent-ready development guidance (#282) - ([d894af7](https://github.com/nicrie/xeofs/commit/d894af7b3fdd62416b06218ba218255c38d5ddc3)) - Niclas Rieger
+
+---
 ## [3.0.14](https://github.com/nicrie/xeofs/compare/v3.0.13..v3.0.14) - 2026-12-24
 
 ### 🐛 Bug Fixes
