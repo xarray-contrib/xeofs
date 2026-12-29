@@ -129,6 +129,12 @@ class OPA(BaseModelSingleSet):
             dask="allowed",
         )
 
+    @staticmethod
+    def _eigh_descending(X):
+        """Eigenvalues and eigenvectors of a symmetric matrix, largest eigenvalue first."""
+        eigenvalues, eigenvectors = np.linalg.eigh(X)
+        return eigenvalues[::-1], eigenvectors[:, ::-1]
+
     def _fit_algorithm(self, X: DataArray) -> Self:
         assert_not_complex(X)
 
@@ -202,22 +208,30 @@ class OPA(BaseModelSingleSet):
         # -> target (feature1 x dummy)
 
         # Solve the symmetric eigenvalue problem
-        eigensolver = Decomposer(
-            n_modes=self._params["n_modes"], flip_signs=False, solver="full"
+        # NOTE: the eigenvalues can be negative (e.g. for oscillations), so they
+        # must not be replaced by the singular values of the target matrix
+        n_pca_modes = target.sizes["feature1"]
+        lbda, U = xr.apply_ufunc(
+            self._eigh_descending,
+            target,
+            input_core_dims=[("feature1", "dummy")],
+            output_core_dims=[("mode",), ("feature1", "mode")],
+            dask="parallelized",
+            output_dtypes=[target.dtype, target.dtype],
+            dask_gufunc_kwargs={
+                "output_sizes": {"mode": n_pca_modes},
+                "allow_rechunk": True,
+            },
         )
-        eigensolver.fit(target, dims=("feature1", "dummy"))
-        U = eigensolver.U_
+        mode_coords = np.arange(1, n_pca_modes + 1)
+        U = U.assign_coords(mode=mode_coords).sel(
+            mode=slice(1, self._params["n_modes"])
+        )
         # -> U (feature1 x mode)
-        lbda = eigensolver.s_
+        lbda = lbda.assign_coords(mode=mode_coords).sel(
+            mode=slice(1, self._params["n_modes"])
+        )
         # -> lbda (mode)
-        # U, lbda, ct = xr.apply_ufunc(
-        #     np.linalg.svd,
-        #     target,
-        #     input_core_dims=[("feature1", "dummy")],
-        #     output_core_dims=[("feature1", "mode"), ("mode",), ("mode", "dummy")],
-        #     vectorize=False,
-        #     dask="allowed",
-        # )
         # Compute the filter patterns
         V = C0_sqrt_inv.rename({"mode": "mode1"}).dot(
             U.rename({"mode": "mode2"}), dims="feature1"
