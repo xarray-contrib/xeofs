@@ -19,7 +19,7 @@ Advantages of using xeofs:
 - **Extensive Methods:** Offers various dimensionality reduction techniques. For more details, see the :doc:`API reference<../api_reference/index>`.
 - :doc:`Handling Missing Values <core_functionalities/missing_values>`: Can manage common cases where some features are masked out by NaN values, such as masked ocean or land cells.
 - :doc:`Bootstrapping <core_functionalities/model_evaluation>`: Provides a user-friendly interface for model evaluation using bootstrapping.
-- :doc:`Modular <model_implementation>`: Allows users to implement and incorporate new dimensionality reduction methods.
+- :doc:`Modular <../developer_guide/internals/model_implementation>`: Allows users to implement and incorporate new dimensionality reduction methods.
 
 If you're eager to see it in action, check out the :doc:`basic example<quickstart>` to get started quickly. For more comprehensive demonstrations, explore our :doc:`example gallery<auto_examples/index>`.
 

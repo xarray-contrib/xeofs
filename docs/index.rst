@@ -28,7 +28,7 @@ Extracting Patterns from Climate Data
   content/user_guide/installation
   content/api_reference/index
   content/whats_new/CHANGELOG
-  content/contributing
+  content/developer_guide/index
 
 
 
@@ -71,13 +71,13 @@ xeofs is a specialized Python package designed for dimensionality reduction in c
 
     .. grid-item-card::
       :octicon:`people;10em`
-      :link: content/contributing
+      :link: content/developer_guide/index
       :link-type: doc
       :text-align: center
 
-      **Contributing Guide**
+      **Developer Guide**
 
-      Join the community and contribute to the project.
+      Set up a checkout, understand the code and contribute to xeofs.
 
 
 .. note:: 
