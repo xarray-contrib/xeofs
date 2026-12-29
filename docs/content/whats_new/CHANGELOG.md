@@ -3,7 +3,11 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
-## [unreleased]
+## [3.0.15](https://github.com/nicrie/xeofs/compare/v3.0.14..v3.0.15) - 2026-12-29
+
+### 🐛 Bug Fixes
+
+- show the number of sample dimensions in the GWPCA error (#279) - ([26ce119](https://github.com/nicrie/xeofs/commit/26ce1191d75d44013abf97650b71c4ed71380cd5)) - Monlex
 
 ### 🔖 Documentation
 
