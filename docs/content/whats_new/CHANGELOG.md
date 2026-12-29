@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.1.0](https://github.com/nicrie/xeofs/compare/v3.0.15..v3.1.0) - 2026-12-29
+
+### ⭐ Features
+
+- make scientific attribution discoverable throughout xeofs (#283) - ([904e828](https://github.com/nicrie/xeofs/commit/904e828fab188e08e9e45d77372a89dcbdb432f2)) - Niclas Rieger
+
+---
 ## [3.0.15](https://github.com/nicrie/xeofs/compare/v3.0.14..v3.0.15) - 2026-12-29
 
 ### 🐛 Bug Fixes
