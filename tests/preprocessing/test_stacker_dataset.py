@@ -1,4 +1,6 @@
+import numpy as np
 import pytest
+import xarray as xr
 
 from xeofs.preprocessing import Stacker
 from xeofs.utils.data_types import DataArray
@@ -198,6 +200,30 @@ def test_invserse_transform_data(synthetic_dataset):
     assert_expected_coords(data, unstacked_data, policy="all")
     # inverse transform should not change dask-ness
     assert is_dask_before == is_dask_after
+
+
+@pytest.mark.parametrize("lazy", [False, True])
+def test_unstack_mixed_feature_dimensions(lazy):
+    data = xr.Dataset(
+        {"profile": (("time", "site", "level"), np.arange(12).reshape(2, 2, 3))},
+        coords={"time": [0, 1], "site": ["a", "b"], "level": [0, 1, 2]},
+    )
+    data["surface"] = data.profile.isel(level=0, drop=True).transpose("site", "time")
+    data["reference"] = data.surface.isel(site=0, drop=True)
+    if lazy:
+        data = data.chunk({"time": 1})
+
+    stacker = Stacker()
+    stacked = stacker.fit_transform(data, ("time",), ("site", "level"))
+    stacker = Stacker.deserialize(stacker.serialize())
+    restored = stacker.inverse_transform_data(stacked)
+    components = stacker.inverse_transform_components(stacked.rename(sample="mode"))
+
+    assert data_is_dask(restored) == lazy
+    assert data_is_dask(components) == lazy
+    xr.testing.assert_identical(restored, data)
+    expected = data.rename(time="mode").transpose("mode", ...)
+    xr.testing.assert_identical(components, expected)
 
 
 @pytest.mark.parametrize(
