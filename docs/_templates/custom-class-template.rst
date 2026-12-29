@@ -1,5 +1,8 @@
 {{ fullname | escape | underline}}
 
+.. seealso::
+   :ref:`How to cite xeofs <cite-xeofs>` for the preferred software citation.
+
 .. currentmodule:: {{ module }}
 
 .. autoclass:: {{ objname }}

@@ -4,6 +4,7 @@ from typing import Self
 import numpy as np
 import xarray as xr
 
+from .._citation import SOFTWARE_CITATION_URL
 from .._version import __version__
 from ..data_container import DataContainer
 from ..linalg.rotation import promax
@@ -81,6 +82,7 @@ class EOFRotator(EOF):
             {
                 "software": "xeofs",
                 "version": __version__,
+                "software_citation": SOFTWARE_CITATION_URL,
                 "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             }
         )

@@ -7,6 +7,7 @@ from typing import Any, ClassVar, Literal, Self
 import dask.base
 import xarray as xr
 
+from ._citation import SOFTWARE_CITATION_URL
 from ._version import __version__
 from .utils.data_types import DataArray
 from .utils.io import insert_placeholders, open_model_tree, write_model_tree
@@ -39,6 +40,7 @@ class BaseModel(ABC):
             {
                 "software": "xeofs",
                 "version": __version__,
+                "software_citation": SOFTWARE_CITATION_URL,
                 "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             }
         )

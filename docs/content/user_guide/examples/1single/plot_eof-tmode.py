@@ -4,6 +4,9 @@ EOF analysis (T-mode)
 
 EOF analysis in T-mode maximises the spatial variance.
 
+If you use this analysis in scientific work, see
+`how to cite xeofs <https://xeofs.readthedocs.io/en/latest/content/user_guide/how_to_cite.html>`_.
+
 Load packages and data:
 """
 

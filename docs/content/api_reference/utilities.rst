@@ -10,7 +10,7 @@ Tools that may be helpful
 
    ~xeofs.RotatorFactory
 
-
+.. autofunction:: xeofs.cite
 
 
 
