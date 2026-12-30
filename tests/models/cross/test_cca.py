@@ -190,6 +190,33 @@ def test_components_coordinates(shapeX, shapeY, use_pca):
     xr.testing.assert_equal(components2.coords["feature"], Y.coords["feature"])
 
 
+@pytest.mark.parametrize("scale", [1e-10, 1.0, 1e6])
+@pytest.mark.parametrize("redundant_feature", [False, True])
+def test_independent_of_units(scale, redundant_feature):
+    X, Y = generate_well_conditioned_data()
+
+    # Reference canonical correlations from orthonormal bases of X and Y
+    basis_x, _ = np.linalg.qr((X - X.mean("sample")).values)
+    basis_y, _ = np.linalg.qr((Y - Y.mean("sample")).values)
+    expected = np.linalg.svd(basis_x.T @ basis_y, compute_uv=False)
+
+    if redundant_feature:
+        # Adds no information, but makes the covariance matrix singular
+        extra = X.sum("feature").expand_dims(feature=[3]).transpose(*X.dims)
+        X = xr.concat([X, extra], dim="feature")
+    X = X * scale
+
+    cca = CCA(n_modes=2, use_pca=False)
+    cca.fit(X, Y, "sample")
+    scores_x, scores_y = cca.scores()
+    actual = [np.corrcoef(scores_x[i], scores_y[i])[0, 1] for i in range(2)]
+    np.testing.assert_allclose(actual, expected)
+
+    # X has rank 2, so two modes reconstruct it completely
+    X_rec = cca.inverse_transform(X=scores_x)
+    np.testing.assert_allclose(X_rec.transpose(*X.dims) / scale, X / scale, atol=1e-6)
+
+
 @pytest.mark.parametrize("correction", [(None), ("fdr_bh")])
 def test_homogeneous_patterns(correction):
     X = generate_random_data((200, 10), seed=123)
