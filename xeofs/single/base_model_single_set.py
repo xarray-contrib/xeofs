@@ -20,8 +20,8 @@ class BaseModelSingleSet(BaseModel):
 
     Parameters
     ----------
-    n_modes: int, default=10
-        Number of modes to calculate.
+    n_modes: int | str, default=10
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     center: bool, default=True
         Whether to center the input data.
     standardize: bool, default=False
@@ -55,7 +55,7 @@ class BaseModelSingleSet(BaseModel):
 
     def __init__(
         self,
-        n_modes=10,
+        n_modes: float | str = 10,
         center=True,
         standardize=False,
         use_coslat=False,

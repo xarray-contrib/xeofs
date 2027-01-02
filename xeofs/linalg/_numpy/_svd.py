@@ -95,15 +95,15 @@ class _SVD:
                     f"`init_rank_reduction={self.init_rank_reduction}` is too low resulting in zero components. One component will be computed instead."
                 )
                 n_modes_precompute = 1
-        elif self.n_modes_precompute == "all":
+        elif self.n_modes == "all":
             n_modes_precompute = rank
 
-        elif isinstance(self.n_modes_precompute, int):
-            if self.n_modes_precompute > rank:
+        elif isinstance(self.n_modes, int):
+            if self.n_modes > rank:
                 raise ValueError(
                     f"n_modes must be less than or equal to the rank of the dataset (rank = {rank})."
                 )
-            n_modes_precompute = self.n_modes_precompute
+            n_modes_precompute = self.n_modes
         return n_modes_precompute
 
     def fit_transform(self, X):

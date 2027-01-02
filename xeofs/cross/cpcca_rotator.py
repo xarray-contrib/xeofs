@@ -134,6 +134,7 @@ class CPCCARotator(CPCCA):
         feature_name = model.feature_name
 
         n_modes = self._params["n_modes"]
+        mode_slice = slice(1, None) if n_modes == "all" else slice(1, n_modes)
         power = self._params["power"]
         max_iter = self._params["max_iter"]
         rtol = self._params["rtol"]
@@ -150,12 +151,12 @@ class CPCCARotator(CPCCA):
         # fraction" which is conserved under rotation, but does not have a clear
         # interpretation as the term covariance fraction is only correct when
         # both data sets X and Y are equal and MCA reduces to PCA.
-        svalues = model.data["singular_values"].sel(mode=slice(1, n_modes))
+        svalues = model.data["singular_values"].sel(mode=mode_slice)
         scaling = np.sqrt(svalues)
 
         # Get unrotated singular vectors
-        Qx = model.data["components1"].sel(mode=slice(1, n_modes))
-        Qy = model.data["components2"].sel(mode=slice(1, n_modes))
+        Qx = model.data["components1"].sel(mode=mode_slice)
+        Qy = model.data["components2"].sel(mode=mode_slice)
 
         # Unwhiten and back-transform into physical space
         Qx = self.whitener1.inverse_transform_components(Qx)
@@ -242,8 +243,8 @@ class CPCCARotator(CPCCA):
         idx_modes_sorted.coords.update(squared_covariance.coords)
 
         # Rotate scores using rotation matrix
-        scores1 = model.data["scores1"].sel(mode=slice(1, n_modes))
-        scores2 = model.data["scores2"].sel(mode=slice(1, n_modes))
+        scores1 = model.data["scores1"].sel(mode=mode_slice)
+        scores2 = model.data["scores2"].sel(mode=mode_slice)
 
         scores1 = self.whitener1.inverse_transform_scores(scores1)
         scores2 = self.whitener2.inverse_transform_scores(scores2)
@@ -346,20 +347,21 @@ class CPCCARotator(CPCCA):
             raise ValueError("No data provided. Please provide X and/or Y.")
 
         n_modes = self._params["n_modes"]
+        mode_slice = slice(1, None) if n_modes == "all" else slice(1, n_modes)
         rot_matrix = self.data["rotation_matrix"]
         RinvT = self._compute_rot_mat_inv_trans(
             rot_matrix, input_dims=("mode_m", "mode_n")
         )
         RinvT = RinvT.rename({"mode_n": "mode"})
 
-        scaling = self.model_data["singular_values"].sel(mode=slice(1, n_modes))
+        scaling = self.model_data["singular_values"].sel(mode=mode_slice)
         scaling = np.sqrt(scaling)
 
         results = []
 
         if X is not None:
             # Select the (non-rotated) singular vectors of the first dataset
-            comps1 = self.model_data["components1"].sel(mode=slice(1, n_modes))
+            comps1 = self.model_data["components1"].sel(mode=mode_slice)
 
             # Preprocess the data
             comps1 = self.whitener1.inverse_transform_components(comps1)
@@ -390,7 +392,7 @@ class CPCCARotator(CPCCA):
 
         if Y is not None:
             # Select the (non-rotated) singular vectors of the second dataset
-            comps2 = self.model_data["components2"].sel(mode=slice(1, n_modes))
+            comps2 = self.model_data["components2"].sel(mode=mode_slice)
 
             # Preprocess the data
             comps2 = self.whitener2.inverse_transform_components(comps2)

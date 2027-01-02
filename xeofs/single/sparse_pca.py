@@ -27,8 +27,8 @@ class SparsePCA(BaseModelSingleSet):
 
     Parameters
     ----------
-    n_modes : int, default=2
-        Number of modes to calculate.
+    n_modes : int | str, default=2
+        Number of modes to calculate. If ``"all"``, all modes are computed.
     alpha : float, default=0.001
         Sparsity controlling parameter. Higher values lead to sparser components.
     beta : float, default=0.001
@@ -93,7 +93,7 @@ class SparsePCA(BaseModelSingleSet):
 
     def __init__(
         self,
-        n_modes: int = 2,
+        n_modes: int | str = 2,
         alpha: float = 1e-3,
         beta: float = 1e-3,
         robust: bool = False,
@@ -161,6 +161,18 @@ class SparsePCA(BaseModelSingleSet):
 
         # Compute matrix rank
         rank = get_matrix_rank(X)
+        if self.n_modes == "all":
+            n_modes = rank
+        elif isinstance(self.n_modes, int):
+            if self.n_modes < 1:
+                raise ValueError("If integer, n_modes must be greater than 0")
+            if self.n_modes > rank:
+                raise ValueError(
+                    f"n_modes must be less than or equal to the rank of the dataset (rank = {rank})."
+                )
+            n_modes = self.n_modes
+        else:
+            raise ValueError("n_modes must be an integer or 'all'")
 
         # Decide whether to use exact or randomized algorithm
         is_small_data = max(X.shape) < 500
@@ -168,7 +180,7 @@ class SparsePCA(BaseModelSingleSet):
 
         match solver:
             case "auto":
-                use_exact = bool(is_small_data and self.n_modes > int(0.8 * rank))
+                use_exact = bool(is_small_data and n_modes > int(0.8 * rank))
             case "full":
                 use_exact = True
             case "randomized":
@@ -180,7 +192,7 @@ class SparsePCA(BaseModelSingleSet):
                 )
 
         decomposing_kwargs = {
-            "n_components": self.n_modes,
+            "n_components": n_modes,
             "alpha": self._params["alpha"],
             "beta": self._params["beta"],
             "robust": self._params["robust"],
@@ -219,13 +231,13 @@ class SparsePCA(BaseModelSingleSet):
 
         # Add coordinates to the results
         exp_var.name = "explained_variance"
-        exp_var = exp_var.assign_coords({"mode": np.arange(1, self.n_modes + 1)})
+        exp_var = exp_var.assign_coords({"mode": np.arange(1, n_modes + 1)})
 
         components.name = "sparse_weight_vectors"
         components = components.assign_coords(
             {
                 feature_name: X.coords[feature_name],
-                "mode": np.arange(1, self.n_modes + 1),
+                "mode": np.arange(1, n_modes + 1),
             },
         )
 
@@ -233,7 +245,7 @@ class SparsePCA(BaseModelSingleSet):
         components_normal = components_normal.assign_coords(
             {
                 feature_name: X.coords[feature_name],
-                "mode": np.arange(1, self.n_modes + 1),
+                "mode": np.arange(1, n_modes + 1),
             },
         )
 
