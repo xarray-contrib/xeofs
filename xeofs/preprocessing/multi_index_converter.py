@@ -47,7 +47,8 @@ class MultiIndexConverter(Transformer):
             self.coords_from_transform[dim] = X_transformed.coords[dim]
 
             index = X_transformed.indexes[dim]
-            X_transformed = X_transformed.drop_vars(dim)
+            index_coords = X_transformed.xindexes.get_all_coords(dim)
+            X_transformed = X_transformed.drop_vars(index_coords)
             X_transformed.coords[dim] = range(index.size)
 
         return X_transformed
