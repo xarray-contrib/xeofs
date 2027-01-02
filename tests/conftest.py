@@ -135,7 +135,7 @@ def generate_synthetic_dataset(
     data = generate_synthetic_dataarray(
         n_sample, n_feature, index_policy, nan_policy, dask_policy, seed
     )
-    dataset = xr.Dataset({"var0": data})
+    data_vars = {"var0": data}
     seed += 1
 
     for n in range(1, n_variables):
@@ -147,9 +147,9 @@ def generate_synthetic_dataset(
             dask_policy=dask_policy,
             seed=seed,
         )
-        dataset[f"var{n}"] = data_n
+        data_vars[f"var{n}"] = data_n
         seed += 1
-    return dataset
+    return xr.Dataset(data_vars)
 
 
 def generate_list_of_synthetic_dataarrays(

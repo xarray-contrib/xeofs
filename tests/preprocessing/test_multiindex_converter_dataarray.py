@@ -1,4 +1,5 @@
 import pytest
+import xarray as xr
 
 from xeofs.preprocessing.multi_index_converter import (
     MultiIndexConverter,
@@ -77,3 +78,25 @@ def test_inverse_transform_data(synthetic_dataarray):
 
     assert inverse_transformed_data.identical(synthetic_dataarray)
     assert has_multiindex_before == has_multiindex_after
+
+
+@pytest.mark.filterwarnings(
+    "error:Deleting a single level of a MultiIndex is deprecated:FutureWarning"
+)
+def test_stacked_multiindex_roundtrip():
+    data = xr.DataArray(
+        [[1, 2], [3, 4]],
+        dims=("lat", "lon"),
+        coords={"lat": [30, -30], "lon": [0, 10], "region": ("lat", ["N", "S"])},
+    ).stack(point=("lat", "lon"))
+    expected = xr.DataArray(
+        [1, 2, 3, 4],
+        dims="point",
+        coords={"point": [0, 1, 2, 3], "region": ("point", ["N", "N", "S", "S"])},
+    )
+
+    converter = MultiIndexConverter()
+    transformed = converter.fit_transform(data)
+
+    xr.testing.assert_identical(transformed, expected)
+    xr.testing.assert_identical(converter.inverse_transform_data(transformed), data)
