@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 ---
+## [3.1.1](https://github.com/nicrie/xeofs/compare/v3.1.0..v3.1.1) - 2027-01-02
+
+### 🐛 Bug Fixes
+
+- drop all MultiIndex coordinates together during preprocessing (#286) - ([a80eecd](https://github.com/nicrie/xeofs/commit/a80eecdfcb1bfebc2e83504e1181b5e7e1367257)) - Niclas Rieger
+
+---
 ## [3.1.0](https://github.com/nicrie/xeofs/compare/v3.0.15..v3.1.0) - 2026-12-29
 
 ### ⭐ Features
