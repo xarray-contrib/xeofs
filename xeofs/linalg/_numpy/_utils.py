@@ -16,8 +16,9 @@ def _fractional_matrix_power(C, power, **kwargs):
     svd = _SVD(n_modes="all", **kwargs)
     _, s, V = svd.fit_transform(C)
 
-    # cut off small singular values
-    is_above_zero = s > np.finfo(s.dtype).eps
+    # Cut off singular values that are zero up to round-off. The cutoff is relative
+    # to the largest one so that the result does not depend on the units of the data
+    is_above_zero = s > s.max() * max(C.shape) * np.finfo(s.dtype).eps
     V = V[:, is_above_zero]
     s = s[is_above_zero]
 
